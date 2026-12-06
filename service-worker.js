@@ -1,4 +1,4 @@
-const CACHE = "raiv-espanol-v14-1";
+const CACHE = "raiv-espanol-v14-3";
 const APP_SHELL = [
   "./",
   "./index.html",
