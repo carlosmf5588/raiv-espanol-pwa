@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>RAIV Español — PWA v14.3</title>
+<title>RAIV Español — PWA v14.1</title>
 <style>
 :root{
   color-scheme:light dark;
@@ -77,9 +77,6 @@ select,input{width:100%;min-height:44px;border:1px solid var(--border);border-ra
 .maintenance-card{margin-top:8px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:13px;max-width:620px}
 .maintenance-card h2{margin:2px 0 6px;font-size:15px}
 .maintenance-card .subsection{padding-top:10px;margin-top:10px;border-top:1px solid var(--border)}
-.device-setting{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--border);border-radius:11px;padding:10px 12px;margin-top:8px}
-.device-setting-text{min-width:0}.device-setting-text strong{display:block;font-size:14px}.device-setting-text span{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35}
-.device-setting input[type="checkbox"]{width:24px;height:24px;flex:0 0 auto;accent-color:var(--blue)}
 .tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:7px 0 10px;margin-bottom:14px}
 #eventCurrent,#iaActive,#missionWrap{scroll-margin-top:76px}
 .ia-library{
@@ -163,7 +160,7 @@ select,input{width:100%;min-height:44px;border:1px solid var(--border);border-ra
 <div class="app">
 <header>
  <div>
-   <div class="kicker">PWA v14.3</div>
+   <div class="kicker">PWA v14.1</div>
    <h1>RAIV Español</h1>
    <div class="sub">Eventos · Misiones · Misiones Imperiales · Despliegue · IA Imperial</div>
    <details id="maintenance" class="maintenance">
@@ -186,14 +183,6 @@ select,input{width:100%;min-height:44px;border:1px solid var(--border);border-ra
          <div id="iaImagesStatus" class="image-pack-status"><span id="iaImagesDot" class="image-pack-dot"></span><span id="iaImagesText">Comprobando imágenes…</span></div>
          <div class="data-actions"><label class="btn file-button" style="display:flex;align-items:center;justify-content:center;margin:0">Importar imágenes IA<input id="iaImagePackFile" type="file" accept=".zip,application/zip"></label><button id="forgetIaImages" class="btn danger">Borrar imágenes IA</button></div>
          <div class="note" style="margin-top:8px">El paquete privado se guarda en IndexedDB sólo en este dispositivo. No forma parte de GitHub ni del guardado de campaña.</div>
-       </div>
-       <div class="subsection">
-         <div class="sectiontitle">Pantalla durante la partida</div>
-         <label class="device-setting" for="keepScreenAwake">
-           <span class="device-setting-text"><strong>Mantener pantalla encendida</strong><span>Evita que el iPad se atenúe o bloquee por inactividad mientras RAIV esté visible.</span></span>
-           <input id="keepScreenAwake" type="checkbox" checked>
-         </label>
-         <div id="wakeLockStatus" class="note" style="margin-top:7px">Comprobando compatibilidad…</div>
        </div>
        <div class="subsection"><div class="sectiontitle">Instalación y uso sin conexión</div><div class="note">Abre la dirección de la PWA en el navegador y usa “Añadir a pantalla de inicio”. Tras una primera apertura con Internet, la aplicación puede seguir funcionando sin conexión.</div></div>
      </div>
@@ -512,7 +501,7 @@ select,input{width:100%;min-height:44px;border:1px solid var(--border);border-ra
  </div>
 </section>
 
-<footer style="padding:16px 2px 4px" class="note">PWA v14.3 · La aplicación pública no contiene los datos privados RAIV, las imágenes de cartas IA, el inventario de Despliegue ni el mazo de Misiones Imperiales.</footer>
+<footer style="padding:16px 2px 4px" class="note">PWA v14.1 · La aplicación pública no contiene los datos privados RAIV, las imágenes de cartas IA, el inventario de Despliegue ni el mazo de Misiones Imperiales.</footer>
 </div>
 
 <script>
@@ -531,9 +520,6 @@ const SAVE_KEY="raiv_espanol_v7_state";
 const DATA_KEY="raiv_espanol_v7_private_data";
 const IA_IMAGE_DB="raiv_espanol_private_images_v1";
 const IA_IMAGE_STORE="iaImages";
-const WAKE_LOCK_PREF_KEY="raiv_espanol_wake_lock_v1";
-let wakeLockSentinel=null;
-let wakeLockEnabled=true;
 let iaImageCount=0;
 const iaImageUrlCache=new Map();
 let suppressSave=true;
@@ -1150,7 +1136,6 @@ function startNewCampaign(name,mode){
   CS.customMix={...customMix};
   initImperialMissionDeck();
   resetDeploymentMission(false);
-  clearMissionSelection();
 
   $("#difficulty").value=CS.difficulty;
   $("#campaignDifficulty").value=CS.difficulty;
@@ -1662,28 +1647,6 @@ function renderMissionEvents(){
   $("#fullReverse").textContent="Ver reverso completo · spoilers";
 }
 
-function clearMissionSelection(){
-  activeMission=null;
-  backEventsRevealed=false;
-  if($("#mission"))$("#mission").selectedIndex=-1;
-  $("#missionEmpty")?.classList.remove("hidden");
-  $("#missionWrap")?.classList.add("hidden");
-  $("#missionEventsPanel")?.classList.add("hidden");
-  if($("#missionSource"))$("#missionSource").textContent="";
-  if($("#missionTitle"))$("#missionTitle").textContent="";
-  if($("#missionBody"))$("#missionBody").textContent="";
-  if($("#missionEvents"))$("#missionEvents").innerHTML="";
-  $("#genericRevealWrap")?.classList.add("hidden");
-  if($("#revealedBackEvents")){
-    $("#revealedBackEvents").innerHTML="";
-    $("#revealedBackEvents").classList.add("hidden");
-  }
-  if($("#genericReveal"))$("#genericReveal").textContent="Revelar eventos del reverso · spoiler";
-  $("#fullReverseBox")?.classList.add("hidden");
-  if($("#fullReverseText"))$("#fullReverseText").textContent="";
-  if($("#fullReverse"))$("#fullReverse").textContent="Ver reverso completo · spoilers";
-}
-
 function showMission(){
   if(!activeMission)return;
   $("#missionEmpty").classList.add("hidden");
@@ -2060,91 +2023,6 @@ async function importPrivateFile(file){
     setDataUi(false,"No se pudo importar el archivo: "+err.message,true);
   }
 }
-
-// ---------- PANTALLA ENCENDIDA ----------
-function readWakeLockPreference(){
-  try{
-    const v=localStorage.getItem(WAKE_LOCK_PREF_KEY);
-    wakeLockEnabled=v===null?true:v!=="0";
-  }catch(_){wakeLockEnabled=true}
-  if($("#keepScreenAwake"))$("#keepScreenAwake").checked=wakeLockEnabled;
-}
-
-function setWakeLockStatus(text){
-  const el=$("#wakeLockStatus");
-  if(el)el.textContent=text;
-}
-
-async function releaseWakeLock(){
-  const current=wakeLockSentinel;
-  wakeLockSentinel=null;
-  if(current && !current.released){
-    try{await current.release()}catch(_){}
-  }
-}
-
-async function requestWakeLock(){
-  if(!wakeLockEnabled){
-    setWakeLockStatus("Desactivado. El iPad usará su bloqueo automático normal.");
-    return;
-  }
-  if(!("wakeLock" in navigator)){
-    setWakeLockStatus("Mantener pantalla encendida no está disponible en este navegador o versión de iPadOS.");
-    return;
-  }
-  if(document.visibilityState!=="visible")return;
-  if(wakeLockSentinel && !wakeLockSentinel.released){
-    setWakeLockStatus("Activo mientras RAIV permanezca visible.");
-    return;
-  }
-  try{
-    const sentinel=await navigator.wakeLock.request("screen");
-    wakeLockSentinel=sentinel;
-    setWakeLockStatus("Activo mientras RAIV permanezca visible.");
-    sentinel.addEventListener("release",()=>{
-      if(wakeLockSentinel===sentinel)wakeLockSentinel=null;
-      if(wakeLockEnabled){
-        setWakeLockStatus(document.visibilityState==="visible"
-          ?"El sistema ha liberado el bloqueo de pantalla; reintentando…"
-          :"Se reactivará al volver a RAIV.");
-        if(document.visibilityState==="visible")setTimeout(()=>requestWakeLock(),500);
-      }
-    });
-  }catch(_){
-    wakeLockSentinel=null;
-    setWakeLockStatus("No se pudo mantener la pantalla encendida. Se volverá a intentar al regresar a RAIV.");
-  }
-}
-
-async function applyWakeLockPreference(){
-  if($("#keepScreenAwake"))$("#keepScreenAwake").checked=wakeLockEnabled;
-  if(wakeLockEnabled)await requestWakeLock();
-  else{
-    await releaseWakeLock();
-    setWakeLockStatus("Desactivado. El iPad usará su bloqueo automático normal.");
-  }
-}
-
-readWakeLockPreference();
-if(!wakeLockEnabled)setWakeLockStatus("Desactivado. El iPad usará su bloqueo automático normal.");
-else if(!("wakeLock" in navigator))setWakeLockStatus("Mantener pantalla encendida no está disponible en este navegador o versión de iPadOS.");
-$("#keepScreenAwake")?.addEventListener("change",async e=>{
-  wakeLockEnabled=!!e.target.checked;
-  try{localStorage.setItem(WAKE_LOCK_PREF_KEY,wakeLockEnabled?"1":"0")}catch(_){}
-  await applyWakeLockPreference();
-});
-document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible"){
-    if(wakeLockEnabled)requestWakeLock();
-  }else{
-    releaseWakeLock().then(()=>{
-      if(wakeLockEnabled)setWakeLockStatus("Pausado mientras RAIV está en segundo plano. Se reactivará al volver.");
-    });
-  }
-});
-window.addEventListener("pagehide",()=>{releaseWakeLock()});
-window.addEventListener("pageshow",()=>{if(wakeLockEnabled)requestWakeLock()});
-window.addEventListener("load",()=>{if(wakeLockEnabled)requestWakeLock()});
 
 $("#iaImagePackFile").addEventListener("change",e=>importIaImagePack(e.target.files[0]));
 $("#forgetIaImages").addEventListener("click",async()=>{
