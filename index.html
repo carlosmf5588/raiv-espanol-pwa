@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>RAIV Español — PWA v14.2</title>
+<title>RAIV Español — PWA v14.3</title>
 <style>
 :root{
   color-scheme:light dark;
@@ -163,7 +163,7 @@ select,input{width:100%;min-height:44px;border:1px solid var(--border);border-ra
 <div class="app">
 <header>
  <div>
-   <div class="kicker">PWA v14.2</div>
+   <div class="kicker">PWA v14.3</div>
    <h1>RAIV Español</h1>
    <div class="sub">Eventos · Misiones · Misiones Imperiales · Despliegue · IA Imperial</div>
    <details id="maintenance" class="maintenance">
@@ -512,7 +512,7 @@ select,input{width:100%;min-height:44px;border:1px solid var(--border);border-ra
  </div>
 </section>
 
-<footer style="padding:16px 2px 4px" class="note">PWA v14.2 · La aplicación pública no contiene los datos privados RAIV, las imágenes de cartas IA, el inventario de Despliegue ni el mazo de Misiones Imperiales.</footer>
+<footer style="padding:16px 2px 4px" class="note">PWA v14.3 · La aplicación pública no contiene los datos privados RAIV, las imágenes de cartas IA, el inventario de Despliegue ni el mazo de Misiones Imperiales.</footer>
 </div>
 
 <script>
@@ -2134,8 +2134,15 @@ $("#keepScreenAwake")?.addEventListener("change",async e=>{
   await applyWakeLockPreference();
 });
 document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible" && wakeLockEnabled)requestWakeLock();
+  if(document.visibilityState==="visible"){
+    if(wakeLockEnabled)requestWakeLock();
+  }else{
+    releaseWakeLock().then(()=>{
+      if(wakeLockEnabled)setWakeLockStatus("Pausado mientras RAIV está en segundo plano. Se reactivará al volver.");
+    });
+  }
 });
+window.addEventListener("pagehide",()=>{releaseWakeLock()});
 window.addEventListener("pageshow",()=>{if(wakeLockEnabled)requestWakeLock()});
 window.addEventListener("load",()=>{if(wakeLockEnabled)requestWakeLock()});
 
